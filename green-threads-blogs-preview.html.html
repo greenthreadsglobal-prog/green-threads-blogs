@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Threads Blogs — The Conscious Sleep Journal</title>
+<meta name="description" content="Stories about conscious sleep, sustainable living, artisan craft, and the beauty of a well-made home. By Green Threads Global.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1b4332;--forest-deep:#0d2818;--sage:#40916c;--leaf:#74c69d;--leaf-light:#b7e4c7;
+  --sage-muted:rgba(64,145,108,0.12);--cream:#f8f4ef;--sand:#e9ddd0;--parchment:#f2ede6;
+  --border:#ddd6cc;--border-light:#e8e2da;
+  --ink:#1a2e20;--ink-muted:#4a5e50;--ink-faint:#8a9e90;
+  --gold:#c9a84c;--gold-light:#dfc07a;--gold-muted:rgba(201,168,76,0.15);
+  --surface:#fff;--on-dark:rgba(248,244,239,0.85);
+  --font-serif:'Playfair Display',Georgia,serif;--font-sans:'Inter','Helvetica Neue',sans-serif;
+  --shadow-md:0 4px 20px rgba(13,40,24,0.09),0 2px 8px rgba(13,40,24,0.05);
+  --shadow-lg:0 12px 44px rgba(13,40,24,0.11),0 4px 14px rgba(13,40,24,0.06);
+  --shadow-xl:0 24px 70px rgba(13,40,24,0.14),0 8px 28px rgba(13,40,24,0.08);
+  --ease-out:cubic-bezier(0.16,1,0.3,1);--gutter:clamp(1.5rem,5vw,4rem);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{font-family:var(--font-sans);color:var(--ink);background:var(--cream);overflow-x:hidden}
+img,video{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}ul{list-style:none}
+button,input{font:inherit;color:inherit;background:none;border:none;outline:none}
+
+/* Layout */
+.container{width:100%;max-width:1280px;margin-inline:auto;padding-inline:var(--gutter)}
+.container--narrow{max-width:780px}
+.section{padding-block:5rem}.section--lg{padding-block:8rem}
+
+/* Header */
+.site-header{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(13,40,24,0.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(116,198,157,0.15);transition:box-shadow .3s}
+.site-header.scrolled{box-shadow:0 2px 20px rgba(13,40,24,0.35)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:72px;gap:2rem}
+.site-logo{display:flex;align-items:center;gap:.75rem;font-family:var(--font-serif);font-size:1.2rem;font-weight:600;letter-spacing:.02em;color:var(--leaf);line-height:1;transition:color .3s}
+.logo-sub{font-size:.62rem;font-family:var(--font-sans);font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(248,244,239,0.4);display:block;margin-top:3px}
+.logo-leaf{width:20px;height:20px;color:var(--leaf);flex-shrink:0}
+.site-logo:hover{color:var(--leaf-light)}
+.primary-nav ul{display:flex;align-items:center;gap:2rem}
+.primary-nav a{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(248,244,239,0.65);position:relative;padding-block:.25rem;transition:color .3s}
+.primary-nav a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--leaf);transition:width .3s var(--ease-out)}
+.primary-nav a:hover{color:var(--leaf)}.primary-nav a:hover::after{width:100%}
+.header-actions{display:flex;align-items:center;gap:1rem}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.5rem;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-family:var(--font-sans);font-weight:500;cursor:pointer;border-radius:1px;transition:all .3s var(--ease-out);white-space:nowrap}
+.btn--primary{background:var(--leaf);color:var(--forest-deep);border:1px solid var(--leaf)}
+.btn--primary:hover{background:var(--gold);border-color:var(--gold);color:var(--forest-deep)}
+.btn--outline{background:transparent;color:rgba(248,244,239,0.8);border:1px solid rgba(248,244,239,0.35)}
+.btn--outline:hover{background:rgba(248,244,239,0.06);border-color:var(--leaf);color:var(--leaf)}
+.btn--dark{background:var(--forest);color:var(--cream);border:1px solid var(--forest)}
+.btn--dark:hover{background:var(--sage);border-color:var(--sage)}
+.btn--gold{background:var(--gold);color:var(--forest-deep);border:1px solid var(--gold)}
+.btn--gold:hover{background:var(--leaf);border-color:var(--leaf)}
+
+/* Hero */
+.hero{padding-top:calc(72px + 5rem);padding-bottom:5rem;background:linear-gradient(135deg,var(--forest-deep) 0%,var(--forest) 55%,#2d6a4f 100%);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 80% 50%,rgba(116,198,157,0.06) 0%,transparent 70%),radial-gradient(ellipse 40% 60% at 10% 80%,rgba(201,168,76,0.04) 0%,transparent 60%);pointer-events:none}
+.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.05fr;gap:4rem;align-items:center}
+.hero-content{display:flex;flex-direction:column;gap:2rem}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.75rem;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-family:var(--font-sans);animation:fadeSlideUp .9s var(--ease-out) both;animation-delay:100ms}
+.hero-eyebrow::before{content:'';width:28px;height:1px;background:var(--gold);opacity:.7}
+.hero-title{font-family:var(--font-serif);font-size:clamp(2.8rem,5vw,5rem);font-weight:700;line-height:1.08;letter-spacing:-.01em;color:var(--cream);animation:fadeSlideUp .9s var(--ease-out) both;animation-delay:200ms}
+.hero-title em{font-style:italic;font-weight:400;color:var(--leaf)}
+.hero-tagline{font-size:1.1rem;color:var(--on-dark);line-height:1.8;max-width:44ch;animation:fadeSlideUp .9s var(--ease-out) both;animation-delay:300ms}
+.hero-cta-group{display:flex;align-items:center;gap:1.5rem;animation:fadeSlideUp .9s var(--ease-out) both;animation-delay:400ms}
+.hero-featured{animation:fadeIn .9s var(--ease-out) both;animation-delay:350ms}
+
+/* Featured Card */
+.featured-card{display:block;position:relative;border-radius:4px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow-xl);transition:transform .6s var(--ease-out),box-shadow .6s var(--ease-out)}
+.featured-card:hover{transform:translateY(-6px);box-shadow:0 36px 90px rgba(13,40,24,0.25)}
+.featured-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--sage),var(--leaf),var(--gold));z-index:2}
+.featured-card-image{aspect-ratio:4/3;overflow:hidden}
+.featured-card-image img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease-out)}
+.featured-card:hover .featured-card-image img{transform:scale(1.04)}
+.featured-card-body{padding:2rem 2rem 2.5rem}
+.featured-card-meta{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.category-badge{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);font-family:var(--font-sans);font-weight:500}
+.meta-dot{width:3px;height:3px;border-radius:50%;background:var(--border)}
+.post-date{font-size:.7rem;color:var(--ink-faint);letter-spacing:.05em}
+.featured-card-title{font-family:var(--font-serif);font-size:2rem;font-weight:600;line-height:1.2;color:var(--ink);margin-bottom:1rem;transition:color .3s}
+.featured-card:hover .featured-card-title{color:var(--sage)}
+.featured-card-excerpt{font-size:.875rem;color:var(--ink-muted);line-height:1.75;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.featured-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border-light)}
+.read-link{font-size:.875rem;letter-spacing:.05em;display:flex;align-items:center;gap:.5rem;transition:all .3s var(--ease-out)}
+.read-link:hover{color:var(--sage);gap:.75rem}
+.read-link:hover svg{transform:translateX(2px)}
+.read-link svg{transition:transform .3s var(--ease-out)}
+.read-time{font-size:.7rem;color:var(--ink-faint)}
+
+/* Scroll indicator */
+.scroll-indicator{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding-top:4rem;animation:fadeIn .9s var(--ease-out) both;animation-delay:700ms}
+.scroll-indicator span{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(248,244,239,0.3)}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--leaf),transparent);animation:scrollPulse 2.2s ease-in-out infinite}
+
+/* Impact ticker */
+.impact-ticker{background:var(--forest);padding-block:1rem;overflow:hidden}
+.ticker-inner{display:flex;align-items:center;gap:3rem;white-space:nowrap;animation:ticker 30s linear infinite}
+.ticker-item{display:flex;align-items:center;gap:.75rem;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(248,244,239,0.65);white-space:nowrap}
+.ticker-item strong{color:var(--leaf);font-weight:500}
+.ticker-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:.6;flex-shrink:0}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Section headers */
+.section-header{text-align:center;margin-bottom:4rem}
+.section-label{display:inline-block;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sage);font-family:var(--font-sans);font-weight:500;margin-bottom:1rem}
+.section-title{font-family:var(--font-serif);font-size:clamp(2rem,3.5vw,3.75rem);font-weight:600;line-height:1.15;color:var(--ink);letter-spacing:-.01em;margin-bottom:1rem}
+.section-subtitle{font-size:1.1rem;color:var(--ink-muted);max-width:55ch;margin-inline:auto;line-height:1.8}
+
+/* Posts */
+.posts-section{background:var(--cream)}
+.posts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.post-card{display:flex;flex-direction:column;background:var(--surface);border-radius:3px;overflow:hidden;transition:transform .6s var(--ease-out),box-shadow .6s var(--ease-out);position:relative;border:1px solid var(--border-light)}
+.post-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--sage),var(--leaf));transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease-out)}
+.post-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:transparent}
+.post-card:hover::after{transform:scaleX(1)}
+.post-card-image{aspect-ratio:3/2;overflow:hidden}
+.post-card-image img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease-out)}
+.post-card:hover .post-card-image img{transform:scale(1.05)}
+.post-card-body{padding:1.5rem;display:flex;flex-direction:column;flex:1;gap:.75rem}
+.post-card-meta{display:flex;align-items:center;gap:.75rem}
+.post-card-category{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);font-weight:500}
+.post-card-date{font-size:.7rem;color:var(--ink-faint)}
+.post-card-title{font-family:var(--font-serif);font-size:1.4rem;font-weight:600;line-height:1.25;color:var(--ink);transition:color .3s}
+.post-card:hover .post-card-title{color:var(--sage)}
+.post-card-excerpt{font-size:.875rem;color:var(--ink-muted);line-height:1.75;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post-card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:1rem;margin-top:.5rem;border-top:1px solid var(--border-light)}
+.posts-cta{text-align:center;margin-top:3rem}
+
+/* Categories */
+.categories-section{background:var(--parchment)}
+.categories-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
+.category-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1rem;padding:2.5rem 1rem;background:var(--surface);border:1px solid var(--border-light);border-radius:3px;transition:all .3s var(--ease-out);position:relative;overflow:hidden;cursor:pointer;text-decoration:none}
+.category-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--sage-muted),rgba(116,198,157,0.08));transform:translateY(100%);transition:transform .3s var(--ease-out)}
+.category-card:hover{border-color:var(--sage);box-shadow:var(--shadow-md)}
+.category-card:hover::before{transform:translateY(0)}
+.category-icon{position:relative;z-index:1;font-size:1.5rem;line-height:1}
+.category-card-name{position:relative;z-index:1;font-family:var(--font-serif);font-size:1rem;font-weight:600;color:var(--ink);transition:color .3s}
+.category-card:hover .category-card-name{color:var(--forest)}
+.category-post-count{position:relative;z-index:1;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+
+/* About */
+.about-section{background:linear-gradient(135deg,var(--forest-deep) 0%,var(--forest) 100%);color:var(--surface);position:relative;overflow:hidden}
+.about-section::before{content:'';position:absolute;top:-40%;right:-8%;width:650px;height:650px;border-radius:50%;background:radial-gradient(circle,rgba(116,198,157,0.07) 0%,transparent 70%);pointer-events:none}
+.about-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.6fr;gap:5rem;align-items:center}
+.about-image-frame{position:relative;border-radius:3px;overflow:hidden;aspect-ratio:3/4;box-shadow:var(--shadow-xl)}
+.about-image-frame img{width:100%;height:100%;object-fit:cover}
+.about-image-frame::after{content:'';position:absolute;inset:-3px;border:1px solid var(--leaf);border-radius:3px;transform:translate(8px,8px);pointer-events:none;opacity:.5}
+.about-badge{position:absolute;bottom:-20px;right:-16px;background:var(--gold);color:var(--forest-deep);padding:.6rem 1.2rem;font-family:var(--font-serif);font-size:.8rem;font-weight:600;border-radius:2px;white-space:nowrap}
+.about-content{display:flex;flex-direction:column;gap:1.5rem}
+.about-label{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--leaf);font-family:var(--font-sans)}
+.about-name{font-family:var(--font-serif);font-size:clamp(2rem,3vw,2.75rem);font-weight:600;line-height:1.15;color:var(--cream)}
+.about-bio{font-size:1.1rem;color:var(--on-dark);line-height:1.85}
+.about-stats{display:flex;gap:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(116,198,157,0.15)}
+.stat{display:flex;flex-direction:column;gap:.25rem}
+.stat-number{font-family:var(--font-serif);font-size:2rem;color:var(--gold-light);line-height:1}
+.stat-label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(248,244,239,0.45)}
+
+/* Newsletter */
+.newsletter-section{background:var(--sand);position:relative;text-align:center;overflow:hidden}
+.newsletter-leaf{position:absolute;bottom:-60px;left:-40px;font-size:18rem;line-height:1;color:var(--sage);opacity:.05;pointer-events:none;user-select:none}
+.newsletter-inner{max-width:600px;margin-inline:auto;display:flex;flex-direction:column;align-items:center;gap:2rem;position:relative;z-index:1}
+.ornament{display:flex;align-items:center;gap:1rem;color:var(--sage);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase}
+.ornament::before,.ornament::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--leaf),transparent);opacity:.5}
+.newsletter-title{font-family:var(--font-serif);font-size:clamp(2rem,3vw,2.75rem);font-weight:600;line-height:1.2;color:var(--forest)}
+.newsletter-subtitle{font-size:1rem;color:var(--ink-muted);line-height:1.8;max-width:45ch}
+.newsletter-form{display:flex;width:100%;max-width:480px;border:1px solid var(--border);border-radius:2px;overflow:hidden;background:var(--surface);transition:box-shadow .3s}
+.newsletter-form:focus-within{box-shadow:0 0 0 2px var(--sage)}
+.newsletter-input{flex:1;padding:1rem 1.5rem;font-size:.875rem;color:var(--ink);background:transparent}
+.newsletter-input::placeholder{color:var(--ink-faint)}
+.newsletter-btn{padding:1rem 2rem;background:var(--forest);color:var(--cream);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background .3s}
+.newsletter-btn:hover{background:var(--sage)}
+.newsletter-perks{display:flex;align-items:center;justify-content:center;gap:1.5rem;flex-wrap:wrap}
+.perk{display:flex;align-items:center;gap:.5rem;font-size:.72rem;letter-spacing:.06em;color:var(--ink-muted)}
+.perk-dot{width:5px;height:5px;border-radius:50%;background:var(--leaf);flex-shrink:0}
+
+/* Footer */
+.site-footer{background:var(--forest-deep);color:var(--on-dark);padding-top:5rem;padding-bottom:2.5rem}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;padding-bottom:4rem;border-bottom:1px solid rgba(116,198,157,0.1)}
+.footer-brand{display:flex;flex-direction:column;gap:1.5rem}
+.footer-logo{font-family:var(--font-serif);font-size:1.4rem;color:var(--leaf);font-weight:600;letter-spacing:.02em}
+.footer-logo-sub{font-size:.62rem;font-family:var(--font-sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(248,244,239,0.3);display:block;margin-top:4px}
+.footer-tagline{font-size:.875rem;color:rgba(248,244,239,0.5);line-height:1.75;max-width:30ch}
+.footer-certifications{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.cert-badge{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid rgba(116,198,157,0.2);border-radius:20px;color:rgba(248,244,239,0.45)}
+.social-links{display:flex;align-items:center;gap:1rem}
+.social-link{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid rgba(116,198,157,0.2);border-radius:50%;color:rgba(248,244,239,0.55);transition:all .3s}
+.social-link:hover{border-color:var(--leaf);color:var(--leaf)}
+.footer-col-title{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--leaf);margin-bottom:1.5rem}
+.footer-links{display:flex;flex-direction:column;gap:.75rem}
+.footer-links a{font-size:.875rem;color:rgba(248,244,239,0.5);transition:color .3s}
+.footer-links a:hover{color:var(--leaf)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:2rem;gap:1rem}
+.footer-copy{font-size:.7rem;color:rgba(248,244,239,0.3);letter-spacing:.04em}
+.footer-legal{display:flex;gap:1.5rem}
+.footer-legal a{font-size:.7rem;color:rgba(248,244,239,0.3);transition:color .3s}
+.footer-legal a:hover{color:var(--leaf)}
+
+/* Animations */
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scrollPulse{0%,100%{opacity:.4;transform:scaleY(1)}50%{opacity:1;transform:scaleY(.6)}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+.reveal.revealed{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:100ms}.reveal-delay-2{transition-delay:200ms}
+.reveal-delay-3{transition-delay:300ms}.reveal-delay-4{transition-delay:400ms}
+
+/* Responsive */
+@media(max-width:1024px){
+  .hero-inner,.about-inner{grid-template-columns:1fr;gap:3rem}
+  .posts-grid{grid-template-columns:repeat(2,1fr)}
+  .categories-grid{grid-template-columns:repeat(3,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr;row-gap:2.5rem}
+}
+@media(max-width:640px){
+  .primary-nav{display:none}
+  .posts-grid{grid-template-columns:1fr}
+  .categories-grid{grid-template-columns:repeat(2,1fr)}
+  .newsletter-form{flex-direction:column}
+  .footer-grid{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;text-align:center}
+  .hero-cta-group{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header" id="siteHeader">
+  <div class="container">
+    <div class="header-inner">
+      <a href="#" class="site-logo">
+        <svg class="logo-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+        <div>
+          Green Threads <span style="color:var(--gold)">Blogs</span>
+          <span class="logo-sub">by Green Threads Global</span>
+        </div>
+      </a>
+      <nav class="primary-nav">
+        <ul>
+          <li><a href="#">Home</a></li>
+          <li><a href="#posts">Journal</a></li>
+          <li><a href="#topics">Topics</a></li>
+          <li><a href="#about">About GTG</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="https://greenthreadsglobal.com" target="_blank" class="btn btn--primary" style="font-size:.65rem;">
+          Shop GTG
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="1" x2="10" y2="10"/><polyline points="4 1 10 1 10 7"/></svg>
+        </a>
+        <a href="#newsletter" class="btn btn--outline" style="font-size:.65rem;">Subscribe</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <span class="hero-eyebrow">The Green Threads Journal</span>
+        <h1 class="hero-title">Green Threads<br><em>Blogs</em></h1>
+        <p class="hero-tagline">Stories about conscious sleep, sustainable living, artisan craft, and the beauty of a well-made home.</p>
+        <div class="hero-cta-group">
+          <a href="#posts" class="btn btn--primary">
+            Explore the Journal
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="7" x2="12" y2="7"/><polyline points="8 3 12 7 8 11"/></svg>
+          </a>
+          <a href="https://greenthreadsglobal.com" target="_blank" class="btn btn--outline">Visit Our Store</a>
+        </div>
+      </div>
+
+      <div class="hero-featured">
+        <article class="featured-card">
+          <a href="#">
+            <div class="featured-card-image">
+              <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&q=80&fit=crop" alt="The Art of the Conscious Bedroom" loading="eager">
+            </div>
+            <div class="featured-card-body">
+              <div class="featured-card-meta">
+                <span class="category-badge">Sleep Wellness</span>
+                <span class="meta-dot"></span>
+                <span class="post-date">May 5, 2026</span>
+              </div>
+              <h2 class="featured-card-title">The Art of the Conscious Bedroom</h2>
+              <p class="featured-card-excerpt">Your bedroom is the one room in your home that exists entirely for you. How we design that space — what we bring into it, what we allow to rest on our skin through the night — shapes not just our sleep, but who we are when we wake.</p>
+              <div class="featured-card-footer">
+                <span class="read-link">
+                  Read Story
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="7" x2="12" y2="7"/><polyline points="8 3 12 7 8 11"/></svg>
+                </span>
+                <span class="read-time">7 min read</span>
+              </div>
+            </div>
+          </a>
+        </article>
+      </div>
+    </div>
+
+    <div class="scroll-indicator">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT TICKER -->
+<div class="impact-ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>2.4M Litres of Water Saved</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>60% Carbon Footprint Reduction</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>300+ Artisans Supported</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>20+ Countries Reached</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>82% Recycled Materials</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>100% Organic or Recycled Fibres</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>Zero Hazardous Chemicals</strong></span>
+    <!-- Duplicated for seamless loop -->
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>2.4M Litres of Water Saved</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>60% Carbon Footprint Reduction</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>300+ Artisans Supported</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>20+ Countries Reached</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>82% Recycled Materials</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>100% Organic or Recycled Fibres</strong></span>
+    <span class="ticker-item"><span class="ticker-dot"></span><strong>Zero Hazardous Chemicals</strong></span>
+  </div>
+</div>
+
+<!-- RECENT POSTS -->
+<section class="section posts-section" id="posts">
+  <div class="container">
+    <header class="section-header reveal">
+      <span class="section-label">From the Journal</span>
+      <h2 class="section-title">Recent Stories</h2>
+      <p class="section-subtitle">Guides, stories, and ideas for sleeping well, living consciously, and filling your home with intention.</p>
+    </header>
+    <div class="posts-grid">
+      <article class="post-card reveal reveal-delay-1">
+        <a href="#">
+          <div class="post-card-image"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80&fit=crop" alt="How We Choose Our Fibres" loading="lazy"></div>
+          <div class="post-card-body">
+            <div class="post-card-meta"><span class="post-card-category">Sustainability</span><span class="meta-dot"></span><span class="post-card-date">Apr 28, 2026</span></div>
+            <h3 class="post-card-title">How We Choose Our Fibres: A Behind-the-Threads Guide</h3>
+            <p class="post-card-excerpt">From GOTS-certified cotton farms to our closed-loop recycled fibre programme — a transparent look at every material decision we make and why it matters to you.</p>
+            <div class="post-card-footer">
+              <span class="read-link">Read <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="6" x2="10" y2="6"/><polyline points="7 3 10 6 7 9"/></svg></span>
+              <span class="read-time">6 min read</span>
+            </div>
+          </div>
+        </a>
+      </article>
+      <article class="post-card reveal reveal-delay-2">
+        <a href="#">
+          <div class="post-card-image"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80&fit=crop" alt="Artisan Stories" loading="lazy"></div>
+          <div class="post-card-body">
+            <div class="post-card-meta"><span class="post-card-category">Artisan Stories</span><span class="meta-dot"></span><span class="post-card-date">Apr 19, 2026</span></div>
+            <h3 class="post-card-title">Meet Priya: The Weaver Behind Your Duvet Cover</h3>
+            <p class="post-card-excerpt">In a small village in Rajasthan, Priya has been weaving for thirty years. Our Artisan First programme means she earns a fair wage and chooses her own hours — and her work arrives in your bedroom.</p>
+            <div class="post-card-footer">
+              <span class="read-link">Read <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="6" x2="10" y2="6"/><polyline points="7 3 10 6 7 9"/></svg></span>
+              <span class="read-time">8 min read</span>
+            </div>
+          </div>
+        </a>
+      </article>
+      <article class="post-card reveal reveal-delay-3">
+        <a href="#">
+          <div class="post-card-image"><img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?w=600&q=80&fit=crop" alt="Sleep Better" loading="lazy"></div>
+          <div class="post-card-body">
+            <div class="post-card-meta"><span class="post-card-category">Sleep Wellness</span><span class="meta-dot"></span><span class="post-card-date">Apr 11, 2026</span></div>
+            <h3 class="post-card-title">Why Your Bedding Temperature Matters More Than You Think</h3>
+            <p class="post-card-excerpt">Science has been saying it for decades. The materials touching your skin during sleep regulate your core temperature — and that affects everything from deep sleep cycles to morning mood.</p>
+            <div class="post-card-footer">
+              <span class="read-link">Read <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="6" x2="10" y2="6"/><polyline points="7 3 10 6 7 9"/></svg></span>
+              <span class="read-time">5 min read</span>
+            </div>
+          </div>
+        </a>
+      </article>
+    </div>
+    <div class="posts-cta reveal">
+      <a href="#" class="btn btn--dark">
+        View All Stories
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="7" x2="12" y2="7"/><polyline points="8 3 12 7 8 11"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section categories-section" id="topics">
+  <div class="container">
+    <header class="section-header reveal">
+      <span class="section-label">Explore by Topic</span>
+      <h2 class="section-title">What We Write About</h2>
+    </header>
+    <div class="categories-grid">
+      <a href="#" class="category-card reveal reveal-delay-1">
+        <span class="category-icon">🌙</span>
+        <span class="category-card-name">Sleep Wellness</span>
+        <span class="category-post-count">18 stories</span>
+      </a>
+      <a href="#" class="category-card reveal reveal-delay-2">
+        <span class="category-icon">♻</span>
+        <span class="category-card-name">Sustainability</span>
+        <span class="category-post-count">24 stories</span>
+      </a>
+      <a href="#" class="category-card reveal reveal-delay-3">
+        <span class="category-icon">🧵</span>
+        <span class="category-card-name">Artisan Stories</span>
+        <span class="category-post-count">12 stories</span>
+      </a>
+      <a href="#" class="category-card reveal reveal-delay-4">
+        <span class="category-icon">🏡</span>
+        <span class="category-card-name">Home & Interiors</span>
+        <span class="category-post-count">9 stories</span>
+      </a>
+      <a href="#" class="category-card reveal reveal-delay-4">
+        <span class="category-icon">◈</span>
+        <span class="category-card-name">Ethical Living</span>
+        <span class="category-post-count">15 stories</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section section--lg about-section" id="about">
+  <div class="container">
+    <div class="about-inner">
+      <div style="position:relative" class="reveal">
+        <div class="about-image-frame">
+          <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&q=80&fit=crop" alt="Green Threads Global sustainable bedding" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+        </div>
+        <div class="about-badge">Est. 2019 · B Corp Certified</div>
+      </div>
+      <div class="about-content reveal reveal-delay-2">
+        <span class="about-label">About Green Threads Global</span>
+        <h2 class="about-name">Rooted in a Mission to Change How the World Sleeps.</h2>
+        <p class="about-bio">Green Threads Global was founded in 2019 with one belief: the way we sleep should never cost the earth its future. From certified organic fibres and zero-hazardous processes to our Artisan First programme supporting 300+ rural craftspeople — every thread tells a story of intention.</p>
+        <div class="about-stats">
+          <div class="stat"><span class="stat-number">2019</span><span class="stat-label">Founded</span></div>
+          <div class="stat"><span class="stat-number">20+</span><span class="stat-label">Countries</span></div>
+          <div class="stat"><span class="stat-number">300+</span><span class="stat-label">Artisans</span></div>
+          <div class="stat"><span class="stat-number">60%</span><span class="stat-label">Carbon Cut</span></div>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem">
+          <a href="https://greenthreadsglobal.com/pages/threads-of-our-journey" target="_blank" class="btn btn--gold">Our Full Story</a>
+          <a href="https://greenthreadsglobal.com" target="_blank" class="btn btn--outline">Shop the Collection</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="section newsletter-section" id="newsletter">
+  <div class="newsletter-leaf">🌿</div>
+  <div class="container">
+    <div class="newsletter-inner">
+      <div class="ornament reveal"><span>Stay Connected</span></div>
+      <h2 class="newsletter-title reveal reveal-delay-1">Sleep better. Live lighter.<br>Stay inspired.</h2>
+      <p class="newsletter-subtitle reveal reveal-delay-2">Join our community of conscious sleepers. Receive stories, care guides, sustainability news, and exclusive offers — straight to your inbox.</p>
+      <form class="newsletter-form reveal reveal-delay-3" id="newsletterForm" novalidate>
+        <input type="email" class="newsletter-input" placeholder="your@email.com" required autocomplete="email">
+        <button type="submit" class="newsletter-btn">Subscribe</button>
+      </form>
+      <div class="newsletter-perks reveal reveal-delay-4">
+        <span class="perk"><span class="perk-dot"></span>No spam, ever</span>
+        <span class="perk"><span class="perk-dot"></span>Exclusive care guides</span>
+        <span class="perk"><span class="perk-dot"></span>Sustainability updates</span>
+      </div>
+      <div id="newsletterSuccess" style="display:none;color:var(--sage);font-family:var(--font-serif);font-size:1.1rem;font-style:italic;text-align:center;">
+        You're in — welcome to the Green Threads community!
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="footer-logo">
+          Green Threads <span style="color:var(--gold)">Blogs</span>
+          <span class="footer-logo-sub">by Green Threads Global</span>
+        </a>
+        <p class="footer-tagline">Conscious sleep. Ethical craft. Beautiful living.</p>
+        <div class="footer-certifications">
+          <span class="cert-badge">B Corp</span>
+          <span class="cert-badge">GOTS</span>
+          <span class="cert-badge">OEKO-TEX</span>
+          <span class="cert-badge">Fair Trade</span>
+        </div>
+        <div class="social-links">
+          <a href="#" class="social-link" aria-label="Instagram">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="#" class="social-link" aria-label="Pinterest">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a10 10 0 0 0-3.5 19.3c0-.9.1-2.2.3-3.2l1.3-5.6s-.3-.7-.3-1.7c0-1.6 1-2.8 2.1-2.8 1 0 1.5.7 1.5 1.6 0 1-.6 2.4-.9 3.7-.3 1.1.5 2 1.6 2 1.9 0 3.2-2.4 3.2-5.3 0-2.2-1.5-3.7-3.6-3.7-2.5 0-3.9 1.8-3.9 3.7 0 .7.3 1.5.6 1.9.1.1.1.2.1.3l-.6 2.3c-.1.2-.2.3-.4.2-1.4-.7-2.3-2.7-2.3-4.3 0-3.5 2.5-6.7 7.3-6.7 3.8 0 6.8 2.7 6.8 6.3 0 3.8-2.4 6.8-5.7 6.8-1.1 0-2.1-.6-2.5-1.2l-.7 2.5c-.3 1-.9 2-1.4 2.7A10 10 0 0 0 22 12 10 10 0 0 0 12 2z"/></svg>
+          </a>
+          <a href="#" class="social-link" aria-label="LinkedIn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+        </div>
+        <a href="https://greenthreadsglobal.com" target="_blank" style="display:inline-flex;align-items:center;gap:.4rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf);margin-top:.5rem;transition:color .3s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--leaf)'">
+          greenthreadsglobal.com ↗
+        </a>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Explore</h4>
+        <ul class="footer-links">
+          <li><a href="#">Home</a></li><li><a href="#posts">All Stories</a></li>
+          <li><a href="#about">About GTG</a></li><li><a href="https://greenthreadsglobal.com" target="_blank">Shop Bedding</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Topics</h4>
+        <ul class="footer-links">
+          <li><a href="#">Sleep Wellness</a></li><li><a href="#">Sustainability</a></li>
+          <li><a href="#">Artisan Stories</a></li><li><a href="#">Home & Interiors</a></li>
+          <li><a href="#">Ethical Living</a></li><li><a href="#">Care Guides</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Company</h4>
+        <ul class="footer-links">
+          <li><a href="https://greenthreadsglobal.com/pages/threads-of-our-journey" target="_blank">Our Journey</a></li>
+          <li><a href="#">Privacy Policy</a></li><li><a href="#">Terms</a></li><li><a href="#newsletter">Newsletter</a></li>
+        </ul>
+        <div style="margin-top:2rem;padding:1rem;border:1px solid rgba(116,198,157,0.15);border-radius:2px;background:rgba(116,198,157,0.04)">
+          <p style="font-size:.65rem;letter-spacing:.06em;color:var(--leaf);text-transform:uppercase;margin-bottom:.5rem">Our Impact</p>
+          <p style="font-size:.72rem;color:rgba(248,244,239,0.45);line-height:1.6">2.4M litres of water saved · 100% organic or recycled fibres · zero hazardous chemicals</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Green Threads Blogs — a journal by Green Threads Global. All rights reserved.</p>
+      <nav class="footer-legal">
+        <a href="#">Privacy</a><a href="#">Terms</a><a href="https://greenthreadsglobal.com" target="_blank">greenthreadsglobal.com</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const h=document.getElementById('siteHeader');
+  window.addEventListener('scroll',()=>h.classList.toggle('scrolled',window.scrollY>20),{passive:true});
+  const els=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    const obs=new IntersectionObserver(e=>{e.forEach(i=>{if(i.isIntersecting){i.target.classList.add('revealed');obs.unobserve(i.target)}})},{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+    els.forEach(el=>obs.observe(el));
+  }else{els.forEach(el=>el.classList.add('revealed'))}
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-80,behavior:'smooth'})}});
+  });
+  const form=document.getElementById('newsletterForm'),success=document.getElementById('newsletterSuccess');
+  if(form){form.addEventListener('submit',e=>{e.preventDefault();const inp=form.querySelector('.newsletter-input');if(!inp.value||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value)){inp.style.outline='2px solid #c0392b';setTimeout(()=>inp.style.outline='',2000);return;}form.style.cssText='opacity:0;transform:translateY(-8px);transition:all .3s';setTimeout(()=>{form.style.display='none';if(success){success.style.display='block'}},300);})}
+  document.querySelectorAll('.category-card').forEach(c=>{
+    c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(400px) rotateX(${-y*5}deg) rotateY(${x*5}deg) translateY(-4px)`});
+    c.addEventListener('mouseleave',()=>c.style.transform='');
+  });
+  const hf=document.querySelector('.hero-featured');
+  if(hf&&window.matchMedia('(min-width:1024px)').matches){window.addEventListener('scroll',()=>{hf.style.transform=`translateY(${window.pageYOffset*.035}px)`},{passive:true})}
+})();
+</script>
+</body>
+</html>
